@@ -138,7 +138,10 @@ export async function completeSetup(_: FormState, formData: FormData): Promise<F
   }
 
   const { error } = await supabase.from("profiles").update(update).eq("id", data.claims.sub);
-  if (error) return { error: "Couldn't save your name. Please try again." };
+  if (error) {
+    console.error("Completing setup failed:", error.code, error.message);
+    return { error: "Couldn't save your name. Please try again." };
+  }
 
   // New users who arrived via a link (e.g. an invite) go back to it now.
   redirect((await takeReturnTo()) ?? "/app/home");
