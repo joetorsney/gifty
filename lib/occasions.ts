@@ -36,3 +36,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function isUuid(value: string): boolean {
   return UUID.test(value);
 }
+
+const listFormat = new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" });
+
+/**
+ * A short line naming an occasion's members: everyone if there are up to
+ * three ("You, Alice and Bob"), else the first two and a count ("You, Alice,
+ * +3 others").
+ */
+export function summariseMembers(names: string[]): string {
+  if (names.length <= 3) return listFormat.format(names);
+  const rest = names.length - 2;
+  return `${names[0]}, ${names[1]}, +${rest} ${rest === 1 ? "other" : "others"}`;
+}

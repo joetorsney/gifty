@@ -6,6 +6,8 @@ import { formatOccasionDate, isUuid } from "@/lib/occasions";
 import { createList } from "@/app/app/lists/actions";
 import { InviteActions } from "./invite-actions";
 import { ClaimableItem, type Claim } from "./claimable-item";
+import { Avatar } from "../../avatar";
+import { MemberStack } from "./member-stack";
 
 export default function OccasionPage({ params }: PageProps<"/app/occasions/[id]">) {
   return (
@@ -51,7 +53,7 @@ async function OccasionDetails({ id }: { id: string }) {
       // RLS hides claims on your own items (it would spoil the surprise), so
       // `claims` is null on your list even when someone has claimed something.
       .select(
-        "profile_id, profiles(name), lists(id, list_items(id, name, description, claims(profile_id, profiles(name))))",
+        "profile_id, profiles(name, avatar_path, google_avatar_url), lists(id, list_items(id, name, description, claims(profile_id, profiles(name))))",
       )
       .eq("occasion_id", id)
       .is("lists.list_items.deleted_at", null)
@@ -69,11 +71,21 @@ async function OccasionDetails({ id }: { id: string }) {
   const mine = members?.find((m) => m.profile_id === me);
   const others = (members ?? []).filter((m) => m.profile_id !== me);
 
+  // You first, then everyone else in the order they joined.
+  const stack = [...(mine ? [mine] : []), ...others].map((m) => ({
+    id: m.profile_id,
+    profile: m.profiles ?? { name: "Unknown", avatar_path: null, google_avatar_url: null },
+    label: m.profile_id === me ? "You" : (m.profiles?.name ?? "Unknown"),
+  }));
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">{occasion.name}</h1>
         <p className="text-zinc-500">{formatOccasionDate(occasion.date)}</p>
+        <div className="mt-3">
+          <MemberStack members={stack} />
+        </div>
       </div>
 
       <section className="flex flex-col gap-3">
@@ -107,18 +119,23 @@ async function OccasionDetails({ id }: { id: string }) {
 
         {/* Everyone else's, open by default. */}
         {others.map((member) => {
-          const name = member.profiles?.name ?? "Unknown";
-          const organiser = member.profile_id === occasion.created_by && (
-            <span className="text-xs font-normal text-zinc-500"> · Organiser</span>
+          const profile = member.profiles ?? { name: "Unknown", avatar_path: null, google_avatar_url: null };
+          const heading = (
+            <span className="flex items-center gap-3 font-medium">
+              <Avatar profile={profile} size={28} />
+              <span>
+                {profile.name}
+                {member.profile_id === occasion.created_by && (
+                  <span className="text-xs font-normal text-zinc-500"> · Organiser</span>
+                )}
+              </span>
+            </span>
           );
 
           if (!member.lists) {
             return (
               <div key={member.profile_id} className={`${card} flex items-center justify-between px-4 py-3`}>
-                <span className="font-medium">
-                  {name}
-                  {organiser}
-                </span>
+                {heading}
                 <span className="text-sm text-zinc-500">No list yet</span>
               </div>
             );
@@ -127,10 +144,7 @@ async function OccasionDetails({ id }: { id: string }) {
           return (
             <details key={member.profile_id} open className={card}>
               <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
-                <span className="font-medium">
-                  {name}
-                  {organiser}
-                </span>
+                {heading}
                 <ItemCount count={member.lists.list_items.length} />
               </summary>
               <div className="flex flex-col gap-3 border-t border-black/10 px-4 py-3 dark:border-white/15">
