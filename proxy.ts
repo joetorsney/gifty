@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { RETURN_TO_COOKIE } from "@/lib/auth";
 import { redirectWithSession, updateSession } from "@/lib/supabase/proxy";
 
 // Everything under /app needs a signed-in user. Signed-out visitors go to the
@@ -21,7 +22,18 @@ export async function proxy(request: NextRequest) {
   const isProtected =
     pathname === PROTECTED_PREFIX || pathname.startsWith(`${PROTECTED_PREFIX}/`);
   if (!signedIn && isProtected) {
-    return redirectWithSession(request, response, "/");
+    const redirect = redirectWithSession(request, response, "/");
+    // Remember the page (e.g. an invite link) so sign-in can return to it.
+    // Only for GETs: a form post has no page to come back to.
+    if (request.method === "GET") {
+      redirect.cookies.set(RETURN_TO_COOKIE, pathname + request.nextUrl.search, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60, // Long enough to confirm an email address.
+      });
+    }
+    return redirect;
   }
 
   return response;

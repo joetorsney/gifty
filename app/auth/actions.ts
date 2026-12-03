@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, postSignInPath } from "@/lib/auth";
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth";
+import { postSignInPath, takeReturnTo } from "@/lib/auth-server";
 
 export type FormState = {
   error?: string;
@@ -113,7 +114,8 @@ export async function completeSetup(_: FormState, formData: FormData): Promise<F
     .eq("id", data.claims.sub);
   if (error) return { error: "Couldn't save your name. Please try again." };
 
-  redirect("/app/home");
+  // New users who arrived via a link (e.g. an invite) go back to it now.
+  redirect((await takeReturnTo()) ?? "/app/home");
 }
 
 export async function signOut() {

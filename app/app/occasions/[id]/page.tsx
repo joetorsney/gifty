@@ -1,0 +1,200 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { formatOccasionDate, isUuid } from "@/lib/occasions";
+import { createList } from "@/app/app/lists/actions";
+import { InviteActions } from "./invite-actions";
+import { ClaimableItem, type Claim } from "./claimable-item";
+
+export default function OccasionPage({ params }: PageProps<"/app/occasions/[id]">) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-8">
+      <Link href="/app/home" className="text-sm text-zinc-600 hover:underline dark:text-zinc-400">
+        ← All occasions
+      </Link>
+      {/* The id is only known at request time, and the data is per-user, so
+          everything below streams in behind Suspense. */}
+      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+        {params.then(({ id }) => (
+          <OccasionDetails id={id} />
+        ))}
+      </Suspense>
+    </main>
+  );
+}
+
+type Item = { id: string; name: string; description: string | null };
+
+const card = "rounded-xl border border-black/10 dark:border-white/15";
+
+async function OccasionDetails({ id }: { id: string }) {
+  if (!isUuid(id)) notFound();
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) redirect("/");
+  const me = claims.claims.sub;
+
+  // RLS only returns occasions the user created or belongs to, so someone
+  // else's occasion looks exactly like a missing one: a 404 either way.
+  // Each membership has at most one list (lists' FK is one-to-one with
+  // occasion_members), so members, names, lists and items come in one query.
+  const [{ data: occasion, error }, { data: members }] = await Promise.all([
+    supabase
+      .from("occasions")
+      .select("name, date, invite_code, created_by")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("occasion_members")
+      // RLS hides claims on your own items (it would spoil the surprise), so
+      // `claims` is null on your list even when someone has claimed something.
+      .select(
+        "profile_id, profiles(name), lists(id, list_items(id, name, description, claims(profile_id, profiles(name))))",
+      )
+      .eq("occasion_id", id)
+      .is("lists.list_items.deleted_at", null)
+      .order("created_at", { ascending: true })
+      .order("created_at", { referencedTable: "lists.list_items", ascending: true }),
+  ]);
+
+  if (error) {
+    console.error("Loading occasion failed:", error.message);
+    return <p className="text-red-600">Couldn&apos;t load this occasion. Please refresh.</p>;
+  }
+  if (!occasion) notFound();
+  const isOrganiser = occasion.created_by === me;
+
+  const mine = members?.find((m) => m.profile_id === me);
+  const others = (members ?? []).filter((m) => m.profile_id !== me);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{occasion.name}</h1>
+        <p className="text-zinc-500">{formatOccasionDate(occasion.date)}</p>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">Wishlists</h2>
+
+        {/* Your own list: collapsed, or a button to start one. */}
+        {mine?.lists ? (
+          <details className={card}>
+            <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
+              <span className="font-medium">Your wishlist</span>
+              <ItemCount count={mine.lists.list_items.length} />
+            </summary>
+            <div className="flex flex-col gap-3 border-t border-black/10 px-4 py-3 dark:border-white/15">
+              <Items items={mine.lists.list_items} empty="You haven't added anything yet." />
+              <Link href={`/app/lists/${mine.lists.id}`} className="text-sm font-medium hover:underline">
+                Open your list →
+              </Link>
+            </div>
+          </details>
+        ) : (
+          <form action={createList.bind(null, id)}>
+            <button
+              type="submit"
+              className={`${card} flex w-full items-center justify-between border-dashed px-4 py-3 text-left transition-colors hover:border-black/30 dark:hover:border-white/40`}
+            >
+              <span className="font-medium">Your wishlist</span>
+              <span className="text-sm text-zinc-500">Create your list →</span>
+            </button>
+          </form>
+        )}
+
+        {/* Everyone else's, open by default. */}
+        {others.map((member) => {
+          const name = member.profiles?.name ?? "Unknown";
+          const organiser = member.profile_id === occasion.created_by && (
+            <span className="text-xs font-normal text-zinc-500"> · Organiser</span>
+          );
+
+          if (!member.lists) {
+            return (
+              <div key={member.profile_id} className={`${card} flex items-center justify-between px-4 py-3`}>
+                <span className="font-medium">
+                  {name}
+                  {organiser}
+                </span>
+                <span className="text-sm text-zinc-500">No list yet</span>
+              </div>
+            );
+          }
+
+          return (
+            <details key={member.profile_id} open className={card}>
+              <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
+                <span className="font-medium">
+                  {name}
+                  {organiser}
+                </span>
+                <ItemCount count={member.lists.list_items.length} />
+              </summary>
+              <div className="flex flex-col gap-3 border-t border-black/10 px-4 py-3 dark:border-white/15">
+                {member.lists.list_items.length === 0 ? (
+                  <p className="text-sm text-zinc-500">Nothing on this list yet.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1">
+                    {member.lists.list_items.map((item) => (
+                      <ClaimableItem key={item.id} item={item} claim={toClaim(item.claims, me)} />
+                    ))}
+                  </ul>
+                )}
+                <Link href={`/app/lists/${member.lists.id}`} className="text-sm font-medium hover:underline">
+                  Open list →
+                </Link>
+              </div>
+            </details>
+          );
+        })}
+      </section>
+
+      {/* Only the organiser can invite people. */}
+      {isOrganiser && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-medium">Invite code</h2>
+          <p className="text-sm text-zinc-500">
+            Share the code or the link with people you want to join.
+          </p>
+          <code className="w-fit select-all rounded-lg bg-black/5 px-3 py-2 font-mono text-lg tracking-wider dark:bg-white/10">
+            {occasion.invite_code}
+          </code>
+          <InviteActions code={occasion.invite_code} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+type ClaimRow = { profile_id: string; profiles: { name: string } | null } | null;
+
+function toClaim(claim: ClaimRow, me: string): Claim {
+  if (!claim) return null;
+  return { byMe: claim.profile_id === me, name: claim.profiles?.name ?? "Someone" };
+}
+
+function ItemCount({ count }: { count: number }) {
+  return (
+    <span className="text-sm text-zinc-500">
+      {count} {count === 1 ? "item" : "items"}
+    </span>
+  );
+}
+
+/** Read-only items, for your own list. */
+function Items({ items, empty }: { items: Item[]; empty: string }) {
+  if (items.length === 0) return <p className="text-sm text-zinc-500">{empty}</p>;
+  return (
+    <ul className="flex flex-col gap-2">
+      {items.map((item) => (
+        <li key={item.id}>
+          <p>{item.name}</p>
+          {item.description && <p className="text-sm text-zinc-500">{item.description}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
