@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
 
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -19,6 +20,21 @@ export function Field({ label, ...input }: { label: string } & ComponentProps<"i
         {...input}
         className="h-11 rounded-lg border border-black/15 bg-transparent px-3 font-normal outline-none focus:border-foreground dark:border-white/20"
       />
+    </label>
+  );
+}
+
+/** Required "I agree" box. The link opens in a new tab so the form isn't lost. */
+export function PrivacyCheckbox() {
+  return (
+    <label className="flex items-start gap-2 text-sm">
+      <input type="checkbox" name="acceptPrivacy" required className="mt-0.5 size-4 accent-foreground" />
+      <span>
+        I&apos;ve read and agree to the{" "}
+        <Link href="/privacy" target="_blank" className="font-medium underline">
+          privacy policy
+        </Link>
+      </span>
     </label>
   );
 }

@@ -13,6 +13,10 @@ export default function SignUpPage() {
         Already have an account?{" "}
         <Link href="/" className="font-medium text-foreground hover:underline">Sign in</Link>
       </p>
+      <p className="text-center text-xs text-zinc-500">
+        Whichever way you sign up, you&apos;ll be asked to agree to our{" "}
+        <Link href="/privacy" className="underline">privacy policy</Link>.
+      </p>
     </AuthCard>
   );
 }

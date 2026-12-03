@@ -18,6 +18,9 @@ export default function LandingPage() {
           Create an account
         </Link>
       </div>
+      <Link href="/privacy" className="text-center text-xs text-zinc-500 hover:underline">
+        Privacy policy
+      </Link>
     </AuthCard>
   );
 }

@@ -9,7 +9,7 @@ import {
   signUp,
   updatePassword,
 } from "./actions";
-import { Field, FormMessage, SubmitButton } from "./ui";
+import { Field, FormMessage, PrivacyCheckbox, SubmitButton } from "./ui";
 
 const form = "flex flex-col gap-4";
 
@@ -33,6 +33,7 @@ export function SignUpForm() {
       <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
       <Field label="Password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
       <Field label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
+      <PrivacyCheckbox />
       <FormMessage state={state} />
       <SubmitButton pending={pending}>Create account</SubmitButton>
     </form>
@@ -63,12 +64,14 @@ export function ResetPasswordForm() {
   );
 }
 
-export function SetupForm({ defaultName }: { defaultName: string }) {
+/** needsPrivacy: they haven't agreed yet (e.g. signed up with Google). */
+export function SetupForm({ defaultName, needsPrivacy }: { defaultName: string; needsPrivacy: boolean }) {
   const [state, action, pending] = useActionState(completeSetup, null);
   return (
     <form action={action} className={form}>
       <Field label="Your name" name="name" autoComplete="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaultName} />
       <p className="text-sm text-zinc-500">This is how others in your groups will see you.</p>
+      {needsPrivacy && <PrivacyCheckbox />}
       <FormMessage state={state} />
       <SubmitButton pending={pending}>Continue</SubmitButton>
     </form>

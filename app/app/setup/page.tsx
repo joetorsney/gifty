@@ -23,9 +23,9 @@ async function PrefilledSetupForm() {
   // Prefilled from sign-up: Google's name, or the start of the email.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("name")
+    .select("name, privacy_accepted_at")
     .eq("id", data.claims.sub)
     .single();
 
-  return <SetupForm defaultName={profile?.name ?? ""} />;
+  return <SetupForm defaultName={profile?.name ?? ""} needsPrivacy={!profile?.privacy_accepted_at} />;
 }

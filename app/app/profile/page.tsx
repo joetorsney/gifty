@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_COLUMNS } from "@/lib/avatars";
@@ -12,6 +13,9 @@ export default function ProfilePage() {
       <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
         <ProfileDetails />
       </Suspense>
+      <Link href="/privacy" className="text-sm text-zinc-500 hover:underline">
+        Privacy policy
+      </Link>
     </main>
   );
 }

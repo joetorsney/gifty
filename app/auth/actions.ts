@@ -23,6 +23,13 @@ async function origin() {
   return `${proto}://${host}`;
 }
 
+const PRIVACY_ERROR = "Please agree to the privacy policy to continue.";
+
+/** The box is `required` in the browser, but check here too: forms can be forged. */
+function acceptedPrivacy(formData: FormData) {
+  return formData.get("acceptPrivacy") === "on";
+}
+
 function field(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
@@ -50,12 +57,17 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`, email };
   }
   if (password !== confirm) return { error: "Passwords don't match.", email };
+  if (!acceptedPrivacy(formData)) return { error: PRIVACY_ERROR, email };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${await origin()}/auth/callback` },
+    options: {
+      emailRedirectTo: `${await origin()}/auth/callback`,
+      // The sign-up trigger stamps profiles.privacy_accepted_at from this.
+      data: { privacy_accepted: true },
+    },
   });
   if (error) return { error: error.message, email };
 
@@ -108,10 +120,24 @@ export async function completeSetup(_: FormState, formData: FormData): Promise<F
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/");
 
-  const { error } = await supabase
+  // Google sign-ups (and anyone who skipped it) agree to the privacy policy
+  // here; email sign-ups already did on the sign-up form.
+  const { data: profile } = await supabase
     .from("profiles")
-    .update({ name, onboarded_at: new Date().toISOString() })
-    .eq("id", data.claims.sub);
+    .select("privacy_accepted_at")
+    .eq("id", data.claims.sub)
+    .single();
+  const now = new Date().toISOString();
+  const update: { name: string; onboarded_at: string; privacy_accepted_at?: string } = {
+    name,
+    onboarded_at: now,
+  };
+  if (!profile?.privacy_accepted_at) {
+    if (!acceptedPrivacy(formData)) return { error: PRIVACY_ERROR };
+    update.privacy_accepted_at = now;
+  }
+
+  const { error } = await supabase.from("profiles").update(update).eq("id", data.claims.sub);
   if (error) return { error: "Couldn't save your name. Please try again." };
 
   // New users who arrived via a link (e.g. an invite) go back to it now.

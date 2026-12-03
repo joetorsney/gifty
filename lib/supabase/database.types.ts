@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"google_avatar_url": string | null,"id": string,"name": string,"onboarded_at": string | null,"updated_at": string
+                    "avatar_path": string | null,"created_at": string,"google_avatar_url": string | null,"id": string,"name": string,"onboarded_at": string | null,"privacy_accepted_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"google_avatar_url"?: string | null,"id": string,"name": string,"onboarded_at"?: string | null,"updated_at"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"google_avatar_url"?: string | null,"id": string,"name": string,"onboarded_at"?: string | null,"privacy_accepted_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"google_avatar_url"?: string | null,"id"?: string,"name"?: string,"onboarded_at"?: string | null,"updated_at"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"google_avatar_url"?: string | null,"id"?: string,"name"?: string,"onboarded_at"?: string | null,"privacy_accepted_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
