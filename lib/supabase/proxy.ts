@@ -4,7 +4,8 @@ import type { Database } from "./database.types";
 
 /**
  * Refreshes the Supabase auth session and writes updated cookies onto the
- * response. Called from the root proxy.ts.
+ * response. Returns the response plus the verified JWT claims (null when
+ * signed out) so the caller can make routing decisions.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -35,7 +36,23 @@ export async function updateSession(request: NextRequest) {
 
   // Don't put code between createServerClient and getClaims(): this call
   // validates the token and triggers the refresh that writes the cookies.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
 
-  return response;
+  return { response, claims: data?.claims ?? null };
+}
+
+/**
+ * Redirect while keeping any auth cookies/headers updateSession() set, so a
+ * refreshed session isn't lost on the redirect.
+ */
+export function redirectWithSession(
+  request: NextRequest,
+  sessionResponse: NextResponse,
+  pathname: string,
+) {
+  const redirect = NextResponse.redirect(new URL(pathname, request.url));
+  sessionResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  const cacheControl = sessionResponse.headers.get("cache-control");
+  if (cacheControl) redirect.headers.set("cache-control", cacheControl);
+  return redirect;
 }
