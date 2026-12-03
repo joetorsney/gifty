@@ -1,24 +1,12 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../auth/actions";
 
 export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-8">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Gifty</h1>
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="text-sm text-zinc-600 hover:text-foreground dark:text-zinc-400"
-          >
-            Sign out
-          </button>
-        </form>
-      </header>
       {/* Per-user content reads cookies, so it streams in behind Suspense
-          while the shell above is prerendered. */}
+          while the shell (including the layout's header) is prerendered. */}
       <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
         <Welcome />
       </Suspense>
@@ -39,7 +27,7 @@ async function Welcome() {
     .eq("id", data.claims.sub)
     .single();
 
-  if (!profile?.onboarded_at) redirect("/setup");
+  if (!profile?.onboarded_at) redirect("/app/setup");
 
   return (
     <p className="text-lg">

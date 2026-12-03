@@ -5,7 +5,7 @@ import { postSignInPath, safeNextPath } from "@/lib/auth";
 // Google sign-in, email confirmation and password-reset links all land here
 // with a one-time ?code=. Exchanging it sets the session cookies (via the
 // server client's cookie adapter); then we send the user on: to ?next= if
-// given (e.g. /reset-password), else /setup or /home.
+// given (e.g. /app/reset-password), else /app/setup or /app/home.
 //
 // The Location is deliberately relative so the browser stays on the host it
 // came from. Absolute URLs built from request.url can switch 127.0.0.1 ->

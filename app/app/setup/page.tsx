@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { SetupForm } from "../auth/forms";
-import { AuthCard } from "../auth/ui";
+import { SetupForm } from "@/app/auth/forms";
+import { AuthCard } from "@/app/auth/ui";
 
 export default function SetupPage() {
   return (

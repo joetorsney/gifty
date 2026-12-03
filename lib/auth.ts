@@ -4,12 +4,12 @@ import type { Database } from "@/lib/supabase/database.types";
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_NAME_LENGTH = 50;
 
-/** Where a freshly signed-in user should go: /setup until onboarded, then /home. */
+/** Where a freshly signed-in user should go: /app/setup until onboarded, then /app/home. */
 export async function postSignInPath(
   supabase: SupabaseClient<Database>,
-): Promise<"/setup" | "/home"> {
+): Promise<"/app/setup" | "/app/home"> {
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) return "/setup";
+  if (!data?.claims) return "/app/setup";
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -17,7 +17,7 @@ export async function postSignInPath(
     .eq("id", data.claims.sub)
     .single();
 
-  return profile?.onboarded_at ? "/home" : "/setup";
+  return profile?.onboarded_at ? "/app/home" : "/app/setup";
 }
 
 /**

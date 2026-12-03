@@ -63,7 +63,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (!data.session) {
     return { message: "Check your email for a link to confirm your account." };
   }
-  redirect("/setup");
+  redirect("/app/setup");
 }
 
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
@@ -72,7 +72,7 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await origin()}/auth/callback?next=/reset-password`,
+    redirectTo: `${await origin()}/auth/callback?next=/app/reset-password`,
   });
   if (error) console.error("Password reset request failed:", error.message);
 
@@ -93,7 +93,7 @@ export async function updatePassword(_: FormState, formData: FormData): Promise<
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
 
-  redirect("/home");
+  redirect("/app/home");
 }
 
 export async function completeSetup(_: FormState, formData: FormData): Promise<FormState> {
@@ -113,7 +113,7 @@ export async function completeSetup(_: FormState, formData: FormData): Promise<F
     .eq("id", data.claims.sub);
   if (error) return { error: "Couldn't save your name. Please try again." };
 
-  redirect("/home");
+  redirect("/app/home");
 }
 
 export async function signOut() {
