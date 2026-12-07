@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Festive, handmade look: warm paper background, card-stock and sticky-note
+/* Festive, handmade look: warm cream background, card-stock and sticky-note
    cards, and holly red / pine green buttons. Kept to a few utilities below so
    pages opt in with a class rather than repeating the styling. */
 
@@ -34,7 +34,9 @@
   --color-gold: var(--gold);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-hand: var(--font-caveat);
+  --font-display: var(--font-fraunces);
+  /* Fraunces' SOFT axis rounds its corners off for a warmer look. */
+  --font-display--font-variation-settings: "SOFT" 100;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,11 +62,6 @@
 
 body {
   background-color: var(--background);
-  /* A faint scattering of "snow" so the background isn't flat. */
-  background-image:
-    radial-gradient(circle at 20% 30%, rgb(179 38 30 / 0.05) 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 80%, rgb(31 107 58 / 0.05) 0 2px, transparent 3px);
-  background-size: 140px 140px, 190px 190px;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }

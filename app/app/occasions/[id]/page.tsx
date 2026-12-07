@@ -96,7 +96,7 @@ async function OccasionDetails({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1 className="font-hand text-4xl font-bold">{occasion.name}</h1>
+        <h1 className="font-display text-3xl font-semibold">{occasion.name}</h1>
         <p className="text-zinc-500">{formatOccasionDate(occasion.date)}</p>
         <div className="mt-3">
           <MemberStack members={stack} />
@@ -106,7 +106,7 @@ async function OccasionDetails({ id }: { id: string }) {
       {/* Gifts you've claimed from other people's lists. */}
       <details className="sticky-note note-yellow">
         <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
-          <span className="font-hand text-2xl font-bold">🎁 Your claimed gifts</span>
+          <span className="font-display text-xl font-semibold">🎁 Your claimed gifts</span>
           <span className="text-sm opacity-70">
             {claimed.length === 0 ? "None yet" : `${bought} of ${claimed.length} bought`}
           </span>
@@ -132,13 +132,13 @@ async function OccasionDetails({ id }: { id: string }) {
       </details>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-hand text-3xl font-bold">Wishlists</h2>
+        <h2 className="font-display text-2xl font-semibold">Wishlists</h2>
 
         {/* Your own list: collapsed, or a button to start one. */}
         {mine?.lists ? (
           <details className={card}>
             <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
-              <span className="font-medium">Your wishlist</span>
+              <span className="font-display text-xl font-semibold">✏️  Your wishlist</span>
               <ItemCount count={mine.lists.list_items.length} />
             </summary>
             <div className="flex flex-col gap-3 border-t border-dashed border-black/10 px-4 py-3 dark:border-white/15">
@@ -166,7 +166,7 @@ async function OccasionDetails({ id }: { id: string }) {
           const heading = (
             <span className="flex items-center gap-3 font-medium">
               <Avatar profile={profile} size={28} />
-              <span>
+              <span className="font-display text-xl font-semibold">
                 {profile.name}
                 {member.profile_id === occasion.created_by && (
                   <span className="text-xs font-normal text-zinc-500"> · Organiser</span>
@@ -200,9 +200,6 @@ async function OccasionDetails({ id }: { id: string }) {
                     ))}
                   </ul>
                 )}
-                <Link href={`/app/lists/${member.lists.id}`} className="text-sm font-medium hover:underline">
-                  Open list →
-                </Link>
               </div>
             </details>
           );
@@ -212,7 +209,7 @@ async function OccasionDetails({ id }: { id: string }) {
       {/* Only the organiser can invite people. */}
       {isOrganiser && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-hand text-3xl font-bold">Invite code</h2>
+          <h2 className="font-display text-2xl font-semibold">Invite code</h2>
           <p className="text-sm text-zinc-500">
             Share the code or the link with people you want to join.
           </p>

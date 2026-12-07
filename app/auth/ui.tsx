@@ -5,7 +5,7 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <h1 className="text-center font-hand text-5xl font-bold">{title}</h1>
+        <h1 className="text-center font-display text-4xl font-semibold">{title}</h1>
         {children}
       </div>
     </main>

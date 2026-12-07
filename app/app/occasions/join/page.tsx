@@ -9,7 +9,7 @@ export default function JoinOccasionPage({ searchParams }: PageProps<"/app/occas
         ← Back
       </Link>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <h1 className="font-hand text-4xl font-bold">Join an occasion</h1>
+        <h1 className="font-display text-3xl font-semibold">Join an occasion</h1>
         {/* ?token=… only prefills the code; joining always takes a click, so a
             link alone can't add someone to an occasion (and share their name
             with its members). searchParams are request-time data, so the empty

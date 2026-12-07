@@ -13,7 +13,7 @@ export function AddItemForm({ listId }: { listId: string }) {
       action={action}
       className="sticky-note note-green flex flex-col gap-4 p-5"
     >
-      <h2 className="font-hand text-3xl font-bold">Add an item</h2>
+      <h2 className="font-display text-2xl font-semibold">Add an item</h2>
       <Field
         label="Name"
         name="name"

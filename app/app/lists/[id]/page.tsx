@@ -25,11 +25,13 @@ async function ListDetails({ id }: { id: string }) {
   if (!claims?.claims) redirect("/");
 
   // RLS: only members of the list's occasion can see it; anyone else gets a 404.
+  // Members can see each other's items on the occasion page, but this page is
+  // only for editing your own list.
   const { data: list, error } = await supabase
     .from("lists")
     .select(
       // lists only link to occasions via occasion_members (composite FK).
-      "id, profile_id, occasion_id, occasion_members(profiles(name), occasions(name)), list_items(id, name, description)",
+      "id, profile_id, occasion_id, occasion_members(occasions(name)), list_items(id, name, description)",
     )
     .eq("id", id)
     .is("list_items.deleted_at", null)
@@ -41,9 +43,7 @@ async function ListDetails({ id }: { id: string }) {
     return <p className="text-red-600">Couldn&apos;t load this list. Please refresh.</p>;
   }
   if (!list) notFound();
-
-  const isMine = list.profile_id === claims.claims.sub;
-  const ownerName = list.occasion_members?.profiles?.name ?? "Unknown";
+  if (list.profile_id !== claims.claims.sub) redirect(`/app/occasions/${list.occasion_id}`);
 
   return (
     <>
@@ -53,13 +53,13 @@ async function ListDetails({ id }: { id: string }) {
       >
         ← {list.occasion_members?.occasions?.name ?? "Back to occasion"}
       </Link>
-      <h1 className="font-hand text-4xl font-bold">
-        {isMine ? "Your wishlist" : `${ownerName}'s wishlist`}
-      </h1>
+      <span className="font-display text-xl font-semibold">
+        Your wishlist
+      </span>
 
       {list.list_items.length === 0 ? (
         <p className="paper p-8 text-center text-zinc-500">
-          {isMine ? "Your list is empty." : "Nothing on this list yet."}
+          Your list is empty.
         </p>
       ) : (
         <ul className="paper flex flex-col divide-y divide-dashed divide-black/10 dark:divide-white/15">
@@ -73,13 +73,13 @@ async function ListDetails({ id }: { id: string }) {
                   </span>
                 )}
               </div>
-              {isMine && <DeleteItemButton itemId={item.id} itemName={item.name} />}
+              <DeleteItemButton itemId={item.id} itemName={item.name} />
             </li>
           ))}
         </ul>
       )}
 
-      {isMine && <AddItemForm listId={list.id} />}
+      <AddItemForm listId={list.id} />
     </>
   );
 }

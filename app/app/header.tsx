@@ -11,7 +11,7 @@ import { Avatar } from "./avatar";
 export function AppHeader() {
   return (
     <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-8 pt-8">
-      <Link href="/app/home" className="font-hand text-4xl font-bold text-holly">
+      <Link href="/app/home" className="font-display text-3xl font-semibold text-holly">
         Gifty<span className="text-gold" aria-hidden> ★</span>
       </Link>
       <div className="flex items-center gap-4">

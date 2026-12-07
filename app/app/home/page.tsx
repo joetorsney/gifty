@@ -8,7 +8,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="font-hand text-4xl font-bold">Your occasions</h1>
+        <h1 className="font-display text-3xl font-semibold">Your occasions</h1>
         <div className="flex gap-2">
           <Link
             href="/app/occasions/join"
@@ -76,7 +76,7 @@ async function OccasionList() {
             href={`/app/occasions/${occasion.id}`}
             className={`sticky-note ${NOTE_COLOURS[i % NOTE_COLOURS.length]} flex min-h-28 flex-col gap-1 p-5 hover:-translate-y-0.5`}
           >
-            <h2 className="font-hand text-3xl leading-tight font-bold">{occasion.name}</h2>
+            <h2 className="font-display text-2xl leading-tight font-semibold">{occasion.name}</h2>
             <p className="text-sm opacity-70">{formatOccasionDate(occasion.date)}</p>
           </Link>
         </li>
