@@ -28,7 +28,7 @@ export function GoogleButton() {
         type="button"
         onClick={signIn}
         disabled={pending}
-        className="h-11 rounded-lg border border-black/15 font-medium transition-colors hover:bg-black/5 disabled:opacity-50 dark:border-white/20 dark:hover:bg-white/10"
+        className="btn btn-outline h-11"
       >
         {pending ? "Redirecting…" : "Continue with Google"}
       </button>

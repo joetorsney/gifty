@@ -54,18 +54,18 @@ export function ClaimableItem({ item, claim }: Props) {
           <span
             className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
               claimedByMe
-                ? "bg-green-600/15 text-green-700 dark:text-green-400"
+                ? "bg-pine/15 text-pine"
                 : "bg-black/5 text-zinc-600 dark:bg-white/10 dark:text-zinc-300"
             }`}
           >
             {claimedByMe ? "Claimed by you" : optimisticClaim.name}
           </span>
         ) : (
-          <span className="shrink-0 text-xs text-zinc-400">Claim</span>
+          <span className="shrink-0 text-xs font-semibold text-holly">Claim</span>
         )}
       </button>
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-holly">
           {error}
         </p>
       )}

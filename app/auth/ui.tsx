@@ -5,7 +5,7 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <h1 className="text-center text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-center font-hand text-5xl font-bold">{title}</h1>
         {children}
       </div>
     </main>
@@ -18,7 +18,7 @@ export function Field({ label, ...input }: { label: string } & ComponentProps<"i
       {label}
       <input
         {...input}
-        className="h-11 rounded-lg border border-black/15 bg-transparent px-3 font-normal outline-none focus:border-foreground dark:border-white/20"
+        className="h-11 rounded-lg border border-black/15 bg-transparent px-3 font-normal outline-none focus:border-pine dark:border-white/20"
       />
     </label>
   );
@@ -28,7 +28,7 @@ export function Field({ label, ...input }: { label: string } & ComponentProps<"i
 export function PrivacyCheckbox() {
   return (
     <label className="flex items-start gap-2 text-sm">
-      <input type="checkbox" name="acceptPrivacy" required className="mt-0.5 size-4 accent-foreground" />
+      <input type="checkbox" name="acceptPrivacy" required className="mt-0.5 size-4 accent-pine" />
       <span>
         I&apos;ve read and agree to the{" "}
         <Link href="/privacy" target="_blank" className="font-medium underline">
@@ -44,7 +44,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="h-11 rounded-lg bg-foreground font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-50"
+      className="btn btn-green h-11"
     >
       {pending ? "Please wait…" : children}
     </button>
@@ -53,10 +53,10 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
 
 export function FormMessage({ state }: { state: { error?: string; message?: string } | null }) {
   if (state?.error) {
-    return <p role="alert" className="text-sm text-red-600">{state.error}</p>;
+    return <p role="alert" className="text-sm text-holly">{state.error}</p>;
   }
   if (state?.message) {
-    return <p aria-live="polite" className="text-sm text-green-700 dark:text-green-500">{state.message}</p>;
+    return <p aria-live="polite" className="text-sm text-pine">{state.message}</p>;
   }
   return null;
 }

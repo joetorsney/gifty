@@ -46,22 +46,22 @@ export function ClaimedItem({ item, recipient, purchased }: Props) {
             const value = e.currentTarget.checked;
             run({ purchased: value }, () => setPurchased(item.id, value));
           }}
-          className="mt-1 size-4 shrink-0 accent-green-600"
+          className="mt-1 size-4 shrink-0 accent-pine"
         />
         <label htmlFor={checkboxId} className="flex min-w-0 flex-1 cursor-pointer flex-col">
-          <span className={`break-words ${state.purchased ? "text-zinc-400 line-through" : ""}`}>
+          <span className={`break-words ${state.purchased ? "opacity-50 line-through" : ""}`}>
             {item.name}
           </span>
           {item.description && (
-            <span className="text-sm break-words whitespace-pre-line text-zinc-500">
+            <span className="text-sm break-words whitespace-pre-line opacity-70">
               {item.description}
             </span>
           )}
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs opacity-70">
             For {recipient}
             {state.purchased && " · Bought"}
             {item.removed && (
-              <span className="text-amber-700 dark:text-amber-400"> · Removed from their list</span>
+              <span className="font-semibold text-holly"> · Removed from their list</span>
             )}
           </span>
         </label>
@@ -69,13 +69,13 @@ export function ClaimedItem({ item, recipient, purchased }: Props) {
           type="button"
           disabled={pending}
           onClick={() => run({ unclaimed: true }, () => unclaimItem(item.id))}
-          className="shrink-0 rounded-lg px-2 py-0.5 text-xs text-zinc-500 transition-colors hover:bg-black/5 hover:text-zinc-900 disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+          className="shrink-0 rounded-lg px-2 py-0.5 text-xs font-semibold text-holly transition-colors hover:bg-holly/10 disabled:opacity-50"
         >
           Unclaim
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-holly">
           {error}
         </p>
       )}

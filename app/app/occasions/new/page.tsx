@@ -19,7 +19,7 @@ export default async function NewOccasionPage() {
         ← Back
       </Link>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">New occasion</h1>
+        <h1 className="font-hand text-4xl font-bold">New occasion</h1>
         <NewOccasionForm defaultDate={await getDefaultDate()} />
       </div>
     </main>

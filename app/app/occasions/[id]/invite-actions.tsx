@@ -33,7 +33,7 @@ export function InviteActions({ code }: { code: string }) {
   }
 
   const button =
-    "rounded-lg border border-black/15 px-3 py-1.5 text-sm font-medium transition-colors hover:border-black/40 dark:border-white/20 dark:hover:border-white/50";
+    "btn btn-outline px-3 py-1.5 text-sm";
 
   return (
     <div className="flex flex-wrap items-center gap-2">

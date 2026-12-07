@@ -42,7 +42,7 @@ async function toSquareJpeg(file: File): Promise<File> {
 }
 
 const button =
-  "rounded-lg border border-black/15 px-3 py-2 text-sm font-medium transition-colors hover:border-black/40 disabled:opacity-50 dark:border-white/20 dark:hover:border-white/50";
+  "btn btn-outline px-3 py-2 text-sm";
 
 export function AvatarEditor({ hasUpload, hasGoogle }: { hasUpload: boolean; hasGoogle: boolean }) {
   const [uploadState, upload, uploading] = useActionState(uploadAvatar, null);

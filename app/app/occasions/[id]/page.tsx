@@ -29,7 +29,7 @@ export default function OccasionPage({ params }: PageProps<"/app/occasions/[id]"
 
 type Item = { id: string; name: string; description: string | null };
 
-const card = "rounded-xl border border-black/10 dark:border-white/15";
+const card = "paper";
 
 async function OccasionDetails({ id }: { id: string }) {
   if (!isUuid(id)) notFound();
@@ -96,7 +96,7 @@ async function OccasionDetails({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{occasion.name}</h1>
+        <h1 className="font-hand text-4xl font-bold">{occasion.name}</h1>
         <p className="text-zinc-500">{formatOccasionDate(occasion.date)}</p>
         <div className="mt-3">
           <MemberStack members={stack} />
@@ -104,16 +104,16 @@ async function OccasionDetails({ id }: { id: string }) {
       </div>
 
       {/* Gifts you've claimed from other people's lists. */}
-      <details className={card}>
+      <details className="sticky-note note-yellow">
         <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
-          <span className="font-medium">Your claimed gifts</span>
-          <span className="text-sm text-zinc-500">
+          <span className="font-hand text-2xl font-bold">🎁 Your claimed gifts</span>
+          <span className="text-sm opacity-70">
             {claimed.length === 0 ? "None yet" : `${bought} of ${claimed.length} bought`}
           </span>
         </summary>
-        <div className="border-t border-black/10 px-4 py-3 dark:border-white/15">
+        <div className="border-t border-dashed border-black/15 px-4 py-3">
           {claimed.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm opacity-70">
               You haven&apos;t claimed anything yet. Claim gifts from the lists below.
             </p>
           ) : (
@@ -132,7 +132,7 @@ async function OccasionDetails({ id }: { id: string }) {
       </details>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Wishlists</h2>
+        <h2 className="font-hand text-3xl font-bold">Wishlists</h2>
 
         {/* Your own list: collapsed, or a button to start one. */}
         {mine?.lists ? (
@@ -141,7 +141,7 @@ async function OccasionDetails({ id }: { id: string }) {
               <span className="font-medium">Your wishlist</span>
               <ItemCount count={mine.lists.list_items.length} />
             </summary>
-            <div className="flex flex-col gap-3 border-t border-black/10 px-4 py-3 dark:border-white/15">
+            <div className="flex flex-col gap-3 border-t border-dashed border-black/10 px-4 py-3 dark:border-white/15">
               <Items items={mine.lists.list_items} empty="You haven't added anything yet." />
               <Link href={`/app/lists/${mine.lists.id}`} className="text-sm font-medium hover:underline">
                 Open your list →
@@ -152,10 +152,10 @@ async function OccasionDetails({ id }: { id: string }) {
           <form action={createList.bind(null, id)}>
             <button
               type="submit"
-              className={`${card} flex w-full items-center justify-between border-dashed px-4 py-3 text-left transition-colors hover:border-black/30 dark:hover:border-white/40`}
+              className={`${card} flex w-full items-center justify-between px-4 py-3 text-left transition-transform hover:-translate-y-0.5`}
             >
               <span className="font-medium">Your wishlist</span>
-              <span className="text-sm text-zinc-500">Create your list →</span>
+              <span className="btn btn-green px-3 py-1 text-sm">Create your list →</span>
             </button>
           </form>
         )}
@@ -190,7 +190,7 @@ async function OccasionDetails({ id }: { id: string }) {
                 {heading}
                 <ItemCount count={member.lists.list_items.length} />
               </summary>
-              <div className="flex flex-col gap-3 border-t border-black/10 px-4 py-3 dark:border-white/15">
+              <div className="flex flex-col gap-3 border-t border-dashed border-black/10 px-4 py-3 dark:border-white/15">
                 {member.lists.list_items.length === 0 ? (
                   <p className="text-sm text-zinc-500">Nothing on this list yet.</p>
                 ) : (
@@ -212,11 +212,11 @@ async function OccasionDetails({ id }: { id: string }) {
       {/* Only the organiser can invite people. */}
       {isOrganiser && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-medium">Invite code</h2>
+          <h2 className="font-hand text-3xl font-bold">Invite code</h2>
           <p className="text-sm text-zinc-500">
             Share the code or the link with people you want to join.
           </p>
-          <code className="w-fit select-all rounded-lg bg-black/5 px-3 py-2 font-mono text-lg tracking-wider dark:bg-white/10">
+          <code className="sticky-note note-pink w-fit select-all px-3 py-2 font-mono text-lg tracking-wider">
             {occasion.invite_code}
           </code>
           <InviteActions code={occasion.invite_code} />

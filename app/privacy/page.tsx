@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       </Link>
 
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Privacy policy</h1>
+        <h1 className="font-hand text-4xl font-bold">Privacy policy</h1>
         <p className="text-sm text-zinc-500">Last updated {LAST_UPDATED}</p>
       </header>
 

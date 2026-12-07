@@ -1,26 +1,143 @@
 @import "tailwindcss";
 
+/* Festive, handmade look: warm paper background, lined-paper and sticky-note
+   cards, and holly red / pine green buttons. Kept to a few utilities below so
+   pages opt in with a class rather than repeating the styling. */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6ec;
+  --foreground: #2b211c;
+
+  --holly: #b3261e;
+  --holly-dark: #8e1c16;
+  --pine: #1f6b3a;
+  --pine-dark: #17532d;
+  --gold: #d4a52c;
+
+  /* Lined paper */
+  --paper: #fffdf8;
+  --paper-line: rgb(80 130 200 / 0.16);
+  --paper-margin: rgb(179 38 30 / 0.35);
+
+  /* Sticky notes */
+  --note-yellow: #fff1a8;
+  --note-green: #d6efcf;
+  --note-pink: #fbd9d3;
+  --note-ink: #2b211c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-holly: var(--holly);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-hand: var(--font-caveat);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #14191a;
+    --foreground: #efe9df;
+
+    --holly: #d0463c;
+    --holly-dark: #b3261e;
+    --pine: #2f8a4f;
+    --pine-dark: #1f6b3a;
+
+    --paper: #1d2324;
+    --paper-line: rgb(140 180 230 / 0.09);
+    --paper-margin: rgb(208 70 60 / 0.35);
+
+    /* Notes stay coloured paper in the dark, just a little dimmer. */
+    --note-yellow: #e9d987;
+    --note-green: #bcd9b4;
+    --note-pink: #e5bdb6;
   }
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* A faint scattering of "snow" so the background isn't flat. */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(179 38 30 / 0.05) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 80%, rgb(31 107 58 / 0.05) 0 2px, transparent 3px);
+  background-size: 140px 140px, 190px 190px;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Lined notebook paper with a red margin rule. The lines are decoration only,
+   so they don't need to line up with the text. */
+@utility paper {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, transparent 0.5rem, var(--paper-margin) 0.5rem,
+      var(--paper-margin) calc(0.5rem + 1px), transparent calc(0.5rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75rem - 1px),
+      var(--paper-line) calc(1.75rem - 1px), var(--paper-line) 1.75rem);
+  background-position: 0 0, 0 0.6rem;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 12px -4px rgb(0 0 0 / 0.12);
+}
+
+/* A sticky note: flat colour and a soft curl shadow. Pair with
+   note-yellow / note-green / note-pink. */
+@utility sticky-note {
+  color: var(--note-ink);
+  border-radius: 4px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 2px 6px 10px -6px rgb(0 0 0 / 0.35);
+  transition: translate 150ms ease, box-shadow 150ms ease;
+}
+@utility note-yellow {
+  background-color: var(--note-yellow);
+}
+@utility note-green {
+  background-color: var(--note-green);
+}
+@utility note-pink {
+  background-color: var(--note-pink);
+}
+
+/* Buttons. A hard offset shadow gives them a slightly raised, cut-out-paper
+   feel; pressing them pushes them into the shadow. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 3px 0 var(--btn-shadow);
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--btn-shadow);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--btn-shadow);
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+@utility btn-red {
+  background-color: var(--holly);
+  --btn-shadow: var(--holly-dark);
+}
+@utility btn-green {
+  background-color: var(--pine);
+  --btn-shadow: var(--pine-dark);
+}
+/* Outlined secondary button, same hand-cut shape. */
+@utility btn-outline {
+  color: var(--foreground);
+  background-color: var(--paper);
+  border: 1.5px solid color-mix(in srgb, var(--foreground) 25%, transparent);
+  --btn-shadow: color-mix(in srgb, var(--foreground) 18%, transparent);
 }

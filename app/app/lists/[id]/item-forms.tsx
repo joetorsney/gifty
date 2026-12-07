@@ -11,9 +11,9 @@ export function AddItemForm({ listId }: { listId: string }) {
   return (
     <form
       action={action}
-      className="flex flex-col gap-4 rounded-xl border border-black/10 p-4 dark:border-white/15"
+      className="sticky-note note-green flex flex-col gap-4 p-5"
     >
-      <h2 className="font-medium">Add an item</h2>
+      <h2 className="font-hand text-3xl font-bold">Add an item</h2>
       <Field
         label="Name"
         name="name"
@@ -57,12 +57,12 @@ export function DeleteItemButton({ itemId, itemName }: { itemId: string; itemNam
         onClick={remove}
         disabled={pending}
         aria-label={`Remove ${itemName}`}
-        className="rounded-lg border border-black/15 px-3 py-1.5 text-sm font-medium transition-colors hover:border-red-600 hover:text-red-600 disabled:opacity-50 dark:border-white/20"
+        className="btn btn-outline px-3 py-1.5 text-sm hover:text-holly"
       >
         {pending ? "Removing…" : "Remove"}
       </button>
       {error && (
-        <span role="alert" className="text-xs text-red-600">
+        <span role="alert" className="text-xs text-holly">
           {error}
         </span>
       )}

@@ -8,17 +8,17 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight">Your occasions</h1>
+        <h1 className="font-hand text-4xl font-bold">Your occasions</h1>
         <div className="flex gap-2">
           <Link
             href="/app/occasions/join"
-            className="rounded-lg border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:border-black/40 dark:border-white/20 dark:hover:border-white/50"
+            className="btn btn-outline px-4 py-2 text-sm"
           >
             Join
           </Link>
           <Link
             href="/app/occasions/new"
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85"
+            className="btn btn-red px-4 py-2 text-sm"
           >
             New occasion
           </Link>
@@ -32,6 +32,8 @@ export default function HomePage() {
     </main>
   );
 }
+
+const NOTE_COLOURS = ["note-yellow", "note-green", "note-pink"];
 
 async function OccasionList() {
   const supabase = await createClient();
@@ -59,22 +61,23 @@ async function OccasionList() {
 
   if (occasions.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-black/15 p-8 text-center text-zinc-500 dark:border-white/20">
+      <p className="paper p-8 text-center text-zinc-500">
         No occasions yet. Create one to start sharing wishlists.
       </p>
     );
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {occasions.map((occasion) => (
+    <ul className="grid gap-6 sm:grid-cols-2">
+      {occasions.map((occasion, i) => (
         <li key={occasion.id}>
+          {/* Cycle note colours so the board looks hand-stuck. */}
           <Link
             href={`/app/occasions/${occasion.id}`}
-            className="flex flex-col gap-1 rounded-xl border border-black/10 p-5 transition-colors hover:border-black/30 dark:border-white/15 dark:hover:border-white/40"
+            className={`sticky-note ${NOTE_COLOURS[i % NOTE_COLOURS.length]} flex min-h-28 flex-col gap-1 p-5 hover:-translate-y-0.5`}
           >
-            <h2 className="font-medium">{occasion.name}</h2>
-            <p className="text-sm text-zinc-500">{formatOccasionDate(occasion.date)}</p>
+            <h2 className="font-hand text-3xl leading-tight font-bold">{occasion.name}</h2>
+            <p className="text-sm opacity-70">{formatOccasionDate(occasion.date)}</p>
           </Link>
         </li>
       ))}

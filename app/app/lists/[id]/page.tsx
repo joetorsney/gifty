@@ -53,16 +53,16 @@ async function ListDetails({ id }: { id: string }) {
       >
         ← {list.occasion_members?.occasions?.name ?? "Back to occasion"}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="font-hand text-4xl font-bold">
         {isMine ? "Your wishlist" : `${ownerName}'s wishlist`}
       </h1>
 
       {list.list_items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-black/15 p-8 text-center text-zinc-500 dark:border-white/20">
+        <p className="paper p-8 text-center text-zinc-500">
           {isMine ? "Your list is empty." : "Nothing on this list yet."}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/15 dark:border-white/15">
+        <ul className="paper flex flex-col divide-y divide-dashed divide-black/10 dark:divide-white/15">
           {list.list_items.map((item) => (
             <li key={item.id} className="flex items-start justify-between gap-4 px-4 py-3">
               <div className="flex min-w-0 flex-col gap-0.5">
