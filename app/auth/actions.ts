@@ -69,11 +69,22 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       data: { privacy_accepted: true },
     },
   });
-  if (error) return { error: error.message, email };
+  if (error) {
+    console.error("Sign-up failed:", error.code, error.message);
+    return { error: error.message, email };
+  }
 
   // With email confirmation on (the hosted default) there's no session yet:
   // the user finishes via the emailed link, which goes through /auth/callback.
   if (!data.session) {
+    // Logs carry the user id, never the email address. For an address that
+    // already has an account, Supabase returns a stand-in user with no
+    // identities and sends nothing, so sign-up can't reveal who's registered.
+    if (data.user?.identities?.length === 0) {
+      console.log("Sign-up for an existing account: no confirmation email sent.");
+    } else {
+      console.log("Sign-up: confirmation email requested from Supabase.", { userId: data.user?.id });
+    }
     return { message: "Check your email for a link to confirm your account." };
   }
   redirect("/app/setup");
@@ -87,7 +98,8 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${await origin()}/auth/callback?next=/app/reset-password`,
   });
-  if (error) console.error("Password reset request failed:", error.message);
+  if (error) console.error("Password reset request failed:", error.code, error.message);
+  else console.log("Password reset email requested from Supabase.");
 
   // Same answer whether or not the account exists, so this form can't be used
   // to find out who has an account.

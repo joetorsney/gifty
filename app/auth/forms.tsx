@@ -9,7 +9,8 @@ import {
   signUp,
   updatePassword,
 } from "./actions";
-import { Field, FormMessage, PrivacyCheckbox, SubmitButton } from "./ui";
+import { GoogleButton } from "./google-button";
+import { Divider, Field, FormMessage, PrivacyCheckbox, SubmitButton } from "./ui";
 
 const form = "flex flex-col gap-4";
 
@@ -25,18 +26,26 @@ export function SignInForm() {
   );
 }
 
+/**
+ * Google sign-up plus the email form. Once the email form succeeds, all of it
+ * is replaced by the "check your email" message.
+ */
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, null);
   if (state?.message) return <FormMessage state={state} />;
   return (
-    <form action={action} className={form}>
-      <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
-      <Field label="Password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
-      <Field label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
-      <PrivacyCheckbox />
-      <FormMessage state={state} />
-      <SubmitButton pending={pending}>Create account</SubmitButton>
-    </form>
+    <>
+      <GoogleButton />
+      <Divider />
+      <form action={action} className={form}>
+        <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
+        <Field label="Password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
+        <Field label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
+        <PrivacyCheckbox />
+        <FormMessage state={state} />
+        <SubmitButton pending={pending}>Create account</SubmitButton>
+      </form>
+    </>
   );
 }
 
