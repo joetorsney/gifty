@@ -68,7 +68,7 @@ async function OccasionList() {
   }
 
   return (
-    <ul className="grid gap-6 sm:grid-cols-2">
+    <ul className="flex flex-col gap-6">
       {occasions.map((occasion, i) => (
         <li key={occasion.id}>
           {/* Cycle note colours so the board looks hand-stuck. */}
