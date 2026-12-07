@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/occasions";
+import { ItemDescription } from "@/app/app/item-description";
 import { AddItemForm, DeleteItemButton } from "./item-forms";
 
 export default function ListPage({ params }: PageProps<"/app/lists/[id]">) {
@@ -64,13 +65,11 @@ async function ListDetails({ id }: { id: string }) {
       ) : (
         <ul className="paper flex flex-col divide-y divide-dashed divide-black/10 dark:divide-white/15">
           {list.list_items.map((item) => (
-            <li key={item.id} className="flex items-start justify-between gap-4 px-4 py-3">
+            <li key={item.id} className="flex items-start justify-between gap-4 px-4 py-4">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="break-words">{item.name}</span>
                 {item.description && (
-                  <span className="text-sm break-words whitespace-pre-line text-zinc-500">
-                    {item.description}
-                  </span>
+                  <ItemDescription text={item.description} className="text-zinc-500" />
                 )}
               </div>
               <DeleteItemButton itemId={item.id} itemName={item.name} />

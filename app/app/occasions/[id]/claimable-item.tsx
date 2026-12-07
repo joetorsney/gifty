@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { claimItem, unclaimItem } from "@/app/app/lists/actions";
+import { ItemDescription } from "@/app/app/item-description";
 
 export type Claim = { byMe: boolean; name: string } | null;
 
@@ -34,25 +35,29 @@ export function ClaimableItem({ item, claim }: Props) {
 
   return (
     <li>
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={claimedByOther || pending}
-        aria-pressed={claimedByMe}
-        title={claimedByMe ? "Click to unclaim" : claimedByOther ? undefined : "Click to claim"}
-        className="-mx-2 flex w-[calc(100%+1rem)] items-start justify-between gap-3 rounded-lg px-2 py-1 text-left transition-colors enabled:hover:bg-black/5 disabled:cursor-default dark:enabled:hover:bg-white/10"
-      >
-        <span className={`flex min-w-0 flex-col ${claimedByOther ? "text-zinc-400 line-through" : ""}`}>
+      {/* The claim button sits behind the row as an overlay, so links in the
+          description can be clicked (links can't be nested inside a button). */}
+      <div className="relative -mx-2 flex w-[calc(100%+1rem)] items-start justify-between gap-3 px-2 py-1">
+        <button
+          type="button"
+          onClick={toggle}
+          disabled={claimedByOther || pending}
+          aria-pressed={claimedByMe}
+          aria-label={`${claimedByMe ? "Unclaim" : "Claim"} ${item.name}`}
+          title={claimedByMe ? "Click to unclaim" : claimedByOther ? undefined : "Click to claim"}
+          className="absolute inset-0 rounded-lg transition-colors enabled:hover:bg-black/5 disabled:cursor-default dark:enabled:hover:bg-white/10"
+        />
+        <span
+          className={`pointer-events-none relative flex min-w-0 flex-col ${claimedByOther ? "text-zinc-400 line-through" : ""}`}
+        >
           <span className="break-words">{item.name}</span>
           {item.description && (
-            <span className="text-sm break-words whitespace-pre-line text-zinc-500">
-              {item.description}
-            </span>
+            <ItemDescription text={item.description} className="text-zinc-500" />
           )}
         </span>
         {optimisticClaim ? (
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+            className={`pointer-events-none relative shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
               claimedByMe
                 ? "bg-pine/15 text-pine"
                 : "bg-black/5 text-zinc-600 dark:bg-white/10 dark:text-zinc-300"
@@ -61,9 +66,11 @@ export function ClaimableItem({ item, claim }: Props) {
             {claimedByMe ? "Claimed by you" : optimisticClaim.name}
           </span>
         ) : (
-          <span className="shrink-0 text-xs font-semibold text-holly">Claim</span>
+          <span className="pointer-events-none relative shrink-0 text-xs font-semibold text-holly">
+            Claim
+          </span>
         )}
-      </button>
+      </div>
       {error && (
         <p role="alert" className="text-xs text-holly">
           {error}

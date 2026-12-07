@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { setPurchased, unclaimItem } from "@/app/app/lists/actions";
+import { ItemDescription } from "@/app/app/item-description";
 
 type Props = {
   item: { id: string; name: string; description: string | null; removed: boolean };
@@ -53,9 +54,7 @@ export function ClaimedItem({ item, recipient, purchased }: Props) {
             {item.name}
           </span>
           {item.description && (
-            <span className="text-sm break-words whitespace-pre-line opacity-70">
-              {item.description}
-            </span>
+            <ItemDescription text={item.description} className="opacity-70" />
           )}
           <span className="text-xs opacity-70">
             For {recipient}

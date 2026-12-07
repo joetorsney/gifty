@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatOccasionDate, isUuid } from "@/lib/occasions";
 import { createList } from "@/app/app/lists/actions";
+import { ItemDescription } from "@/app/app/item-description";
 import { InviteActions } from "./invite-actions";
 import { ClaimableItem, type Claim } from "./claimable-item";
 import { ClaimedItem } from "./claimed-item";
@@ -117,7 +118,7 @@ async function OccasionDetails({ id }: { id: string }) {
               You haven&apos;t claimed anything yet. Claim gifts from the lists below.
             </p>
           ) : (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-3">
               {claimed.map(({ purchased, list_items: item }) => (
                 <ClaimedItem
                   key={item.id}
@@ -194,7 +195,7 @@ async function OccasionDetails({ id }: { id: string }) {
                 {member.lists.list_items.length === 0 ? (
                   <p className="text-sm text-zinc-500">Nothing on this list yet.</p>
                 ) : (
-                  <ul className="flex flex-col gap-1">
+                  <ul className="flex flex-col gap-3">
                     {member.lists.list_items.map((item) => (
                       <ClaimableItem key={item.id} item={item} claim={toClaim(item.claims, me)} />
                     ))}
@@ -242,11 +243,13 @@ function ItemCount({ count }: { count: number }) {
 function Items({ items, empty }: { items: Item[]; empty: string }) {
   if (items.length === 0) return <p className="text-sm text-zinc-500">{empty}</p>;
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-3">
       {items.map((item) => (
         <li key={item.id}>
-          <p>{item.name}</p>
-          {item.description && <p className="text-sm text-zinc-500">{item.description}</p>}
+          <p className="break-words">{item.name}</p>
+          {item.description && (
+            <ItemDescription text={item.description} className="text-zinc-500" />
+          )}
         </li>
       ))}
     </ul>
