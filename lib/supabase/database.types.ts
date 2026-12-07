@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "claims": {
                   Row: {
-                    "created_at": string,"list_item_id": string,"profile_id": string
+                    "created_at": string,"list_item_id": string,"profile_id": string,"purchased": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"list_item_id": string,"profile_id"?: string
+                    "created_at"?: string,"list_item_id": string,"profile_id"?: string,"purchased"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"list_item_id"?: string,"profile_id"?: string
+                    "created_at"?: string,"list_item_id"?: string,"profile_id"?: string,"purchased"?: boolean
                   }
                   Relationships: [
                     {

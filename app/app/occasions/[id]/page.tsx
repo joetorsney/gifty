@@ -6,6 +6,7 @@ import { formatOccasionDate, isUuid } from "@/lib/occasions";
 import { createList } from "@/app/app/lists/actions";
 import { InviteActions } from "./invite-actions";
 import { ClaimableItem, type Claim } from "./claimable-item";
+import { ClaimedItem } from "./claimed-item";
 import { Avatar } from "../../avatar";
 import { MemberStack } from "./member-stack";
 
@@ -42,7 +43,7 @@ async function OccasionDetails({ id }: { id: string }) {
   // else's occasion looks exactly like a missing one: a 404 either way.
   // Each membership has at most one list (lists' FK is one-to-one with
   // occasion_members), so members, names, lists and items come in one query.
-  const [{ data: occasion, error }, { data: members }] = await Promise.all([
+  const [{ data: occasion, error }, { data: members }, { data: myClaims }] = await Promise.all([
     supabase
       .from("occasions")
       .select("name, date, invite_code, created_by")
@@ -59,6 +60,16 @@ async function OccasionDetails({ id }: { id: string }) {
       .is("lists.list_items.deleted_at", null)
       .order("created_at", { ascending: true })
       .order("created_at", { referencedTable: "lists.list_items", ascending: true }),
+    // Your claims in this occasion, including items since removed from their
+    // list (the members query above skips those), so you can still see them.
+    supabase
+      .from("claims")
+      .select(
+        "purchased, list_items!inner(id, name, description, deleted_at, lists!inner(profile_id, occasion_id))",
+      )
+      .eq("profile_id", me)
+      .eq("list_items.lists.occasion_id", id)
+      .order("created_at", { ascending: true }),
   ]);
 
   if (error) {
@@ -78,6 +89,10 @@ async function OccasionDetails({ id }: { id: string }) {
     label: m.profile_id === me ? "You" : (m.profiles?.name ?? "Unknown"),
   }));
 
+  const nameOf = new Map(others.map((m) => [m.profile_id, m.profiles?.name ?? "Unknown"]));
+  const claimed = myClaims ?? [];
+  const bought = claimed.filter((c) => c.purchased).length;
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
@@ -87,6 +102,34 @@ async function OccasionDetails({ id }: { id: string }) {
           <MemberStack members={stack} />
         </div>
       </div>
+
+      {/* Gifts you've claimed from other people's lists. */}
+      <details className={card}>
+        <summary className="flex cursor-pointer items-center justify-between px-4 py-3">
+          <span className="font-medium">Your claimed gifts</span>
+          <span className="text-sm text-zinc-500">
+            {claimed.length === 0 ? "None yet" : `${bought} of ${claimed.length} bought`}
+          </span>
+        </summary>
+        <div className="border-t border-black/10 px-4 py-3 dark:border-white/15">
+          {claimed.length === 0 ? (
+            <p className="text-sm text-zinc-500">
+              You haven&apos;t claimed anything yet. Claim gifts from the lists below.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {claimed.map(({ purchased, list_items: item }) => (
+                <ClaimedItem
+                  key={item.id}
+                  item={{ ...item, removed: item.deleted_at !== null }}
+                  recipient={nameOf.get(item.lists.profile_id) ?? "Unknown"}
+                  purchased={purchased}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Wishlists</h2>

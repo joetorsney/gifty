@@ -173,3 +173,33 @@ export async function unclaimItem(itemId: string): Promise<ClaimResult> {
   refresh();
   return null;
 }
+
+/**
+ * Tick (or untick) one of the user's claims as bought. Stored on the claim,
+ * which the item's owner can't see, so it doesn't spoil the surprise.
+ */
+export async function setPurchased(itemId: string, purchased: boolean): Promise<ClaimResult> {
+  if (!isUuid(itemId)) notFound();
+  // Bound and passed arguments come from the browser, so check them too.
+  if (typeof purchased !== "boolean") return { error: "Invalid request." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) redirect("/");
+
+  // RLS only matches your own claim; select() tells us whether one matched.
+  const { data, error } = await supabase
+    .from("claims")
+    .update({ purchased })
+    .eq("list_item_id", itemId)
+    .eq("profile_id", claims.claims.sub)
+    .select("list_item_id");
+  if (error) {
+    console.error("Set purchased failed:", error.message);
+    return { error: "Couldn't update the item. Please try again." };
+  }
+
+  refresh();
+  if (data.length === 0) return { error: "You no longer have this item claimed." };
+  return null;
+}
