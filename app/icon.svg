@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- bow loops -->
+  <path d="M16 10c-2-5-8-6-8-2.5S13 10 16 10z" fill="#d4a52c" stroke="#8e1c16" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M16 10c2-5 8-6 8-2.5S19 10 16 10z" fill="#d4a52c" stroke="#8e1c16" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- box -->
+  <rect x="5" y="15" width="22" height="14" rx="1.5" fill="#b3261e"/>
+  <!-- lid -->
+  <rect x="3" y="10" width="26" height="6" rx="1.5" fill="#d0463c"/>
+  <!-- ribbon -->
+  <rect x="14" y="10" width="4" height="19" fill="#d4a52c"/>
+  <rect x="3" y="15" width="26" height="1" fill="#8e1c16" opacity="0.35"/>
+</svg>
